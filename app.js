@@ -272,7 +272,7 @@ const boudreaultTotalEl = document.querySelector("#boudreault-total");
 const boudreaultShippingNoteEl = document.querySelector("#boudreault-shipping-note");
 const nantelHistoryNoteEl = document.querySelector("#nantel-history-note");
 const emailButtons = document.querySelectorAll("[data-copy-recipient]");
-const BOUDREAULT_SHIPPING_THRESHOLD = 150;
+const BOUDREAULT_SHIPPING_THRESHOLD = 200;
 
 function getQuantity(item) { return Math.max(0, Number.parseInt(quantities[item.code], 10) || 0); }
 function formatCurrency(value) { return `$${value.toFixed(2)}`; }
@@ -567,7 +567,7 @@ function recordOrder(recipient) {
 const emailDetails = {
   nantel: { to: "commandes@nantelmcdiarmid.com", subject: "Commande Cafe Palmier" },
   boudreault: { to: "Luc.Lessard@imperialdade.com", subject: "Order Cafe Palmier" },
-  olivia: { to: "olivia@cafepalmier.ca", subject: "" },
+  olivia: { to: "olivia@cafepalmier.ca,sebgagnon23@gmail.com", subject: "" },
 };
 
 function emailHref(recipient) {
@@ -598,7 +598,7 @@ function updateCopyButtons() {
 const recipientLabels = {
   boudreault: "Boudreault",
   nantel: "Nantel",
-  olivia: "Olivia/Costco",
+  olivia: "Costco / Sysco",
 };
 
 function renderSummary() {
@@ -712,9 +712,10 @@ function sendEmail(event) {
   if (recipient === "boudreault") {
     const shippingStatus = getBoudreaultShippingStatus();
     if (!shippingStatus.ready) {
+      const minimum = formatCurrency(BOUDREAULT_SHIPPING_THRESHOLD);
       const message = shippingStatus.missingPrices.length
-        ? `The priced Boudreault subtotal is ${formatCurrency(shippingStatus.total)}, and ${shippingStatus.missingPrices.length} selected item${shippingStatus.missingPrices.length === 1 ? " has" : "s have"} no price listed. I cannot confirm the $150.00 free-shipping minimum. Do you want to continue?`
-        : `The Boudreault order is ${formatCurrency(BOUDREAULT_SHIPPING_THRESHOLD - shippingStatus.total)} short of the $150.00 free-shipping minimum. Do you want to continue anyway?`;
+        ? `The priced Boudreault subtotal is ${formatCurrency(shippingStatus.total)}, and ${shippingStatus.missingPrices.length} selected item${shippingStatus.missingPrices.length === 1 ? " has" : "s have"} no price listed. I cannot confirm the ${minimum} free-shipping minimum. Do you want to continue?`
+        : `The Boudreault order is ${formatCurrency(BOUDREAULT_SHIPPING_THRESHOLD - shippingStatus.total)} short of the ${minimum} free-shipping minimum. Do you want to continue anyway?`;
       if (!window.confirm(message)) return;
     }
   }
