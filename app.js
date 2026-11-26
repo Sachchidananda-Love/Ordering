@@ -532,10 +532,7 @@ function orderLines(items = allItems) {
 
 function emailMessage(recipient) {
   const lines = orderLines(allItems.filter(item => item.recipient === recipient));
-  const intro = recipient === "nantel"
-    ? "Bonjour, voici la commande cette semaine, merci!"
-    : "Hey man, here's an order for this week,";
-  return [intro, "", ...lines].join("\n");
+  return [emailDetails[recipient].intro, "", ...lines].join("\n");
 }
 
 function recordOrder(recipient) {
@@ -565,20 +562,28 @@ function recordOrder(recipient) {
 }
 
 const emailDetails = {
-  nantel: { to: "commandes@nantelmcdiarmid.com", subject: "Commande Cafe Palmier" },
-  boudreault: { to: "Luc.Lessard@imperialdade.com", subject: "Order Cafe Palmier" },
-  olivia: { to: "olivia@cafepalmier.ca,sebgagnon23@gmail.com", subject: "" },
+  nantel: {
+    to: "commandes@nantelmcdiarmid.com",
+    subject: "Commande Cafe Palmier",
+    intro: "Bonjour, voici la commande cette semaine, merci!",
+  },
+  boudreault: {
+    to: "Luc.Lessard@imperialdade.com",
+    subject: "Order Cafe Palmier",
+    intro: "Hey man, here's an order for this week,",
+  },
+  olivia: {
+    to: "olivia@cafepalmier.ca,sebgagnon23@gmail.com",
+    subject: "FOH order",
+    intro: "Could you please order the following? :))",
+  },
 };
 
 function emailHref(recipient) {
   const details = emailDetails[recipient];
-  const lines = orderLines(allItems.filter(item => item.recipient === recipient));
-  const subject = recipient === "olivia" && lines.length
-    ? `${lines.join(", ")} please:))`
-    : details.subject;
-  const params = [`subject=${encodeURIComponent(subject)}`];
-  if (recipient !== "olivia") params.push(`body=${encodeURIComponent(emailMessage(recipient))}`);
-  return `mailto:${details.to}?${params.join("&")}`;
+  const subject = encodeURIComponent(details.subject);
+  const body = encodeURIComponent(emailMessage(recipient));
+  return `mailto:${details.to}?subject=${subject}&body=${body}`;
 }
 
 function updateCopyButtons() {
